@@ -4,7 +4,7 @@ use std::time::{Duration, Instant};
 use windows_sys::Win32::Foundation::HWND;
 use windows_sys::Win32::UI::WindowsAndMessaging::{GetAncestor, IsWindow, GA_ROOT};
 
-use crate::win_util::{get_parent_pid, get_process_exe_name, get_window_pid, get_window_title};
+use super::win_util::{get_parent_pid, get_process_exe_name, get_window_pid, get_window_title};
 
 const PID_CACHE_TTL: Duration = Duration::from_secs(15);
 

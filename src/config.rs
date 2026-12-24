@@ -52,7 +52,7 @@ impl fmt::Display for TargetVariant {
 pub enum TypingMode {
     /// Built-in minimalist capture bar intercepts Chinese IME input, converts via zhconv, and injects into Cage.
     CaptureBar,
-    /// Automatically sends the IME Traditional toggle hotkey (e.g. Ctrl+Shift+F) on entering/leaving Cage.
+    /// Automatically switches IME to Traditional mode on entering/leaving Cage (TIS on macOS / hotkey fallback).
     ImeHotkey,
 }
 
@@ -66,7 +66,7 @@ impl TypingMode {
     pub fn display_name(self) -> &'static str {
         match self {
             Self::CaptureBar => "捕獲條強轉模式（不挑輸入法，100% 詞庫轉換）",
-            Self::ImeHotkey => "自動切換輸入法繁體模式（快捷鍵切換）",
+            Self::ImeHotkey => "自動切換輸入法繁體模式",
         }
     }
 
@@ -96,11 +96,13 @@ pub struct AppConfig {
     pub auto_flush_idle_ms: u32,
     /// In CaptureBar mode, pressing Enter sends text AND presses Enter in Cage (true), or only injects text (false).
     pub enter_submits_newline: bool,
-    /// Hotkey used by ImeHotkey mode (default: "Ctrl+Shift+F").
+    /// Hotkey used by ImeHotkey mode fallback (default: "Ctrl+Shift+F").
     pub ime_toggle_hotkey: String,
     /// Extra process executable names (lowercase, without path) treated as Cage windows.
     pub target_process_names: Vec<String>,
-    /// Show tray balloon notifications on mode switches.
+    /// macOS app display names / bundle-ID substrings matched as Cage (case-insensitive).
+    pub macos_target_apps: Vec<String>,
+    /// Show tray / notification alerts on mode switches.
     pub show_notifications: bool,
     /// Log diagnostic events to cage-s2t.log beside config.
     pub enable_logging: bool,
@@ -117,7 +119,8 @@ impl Default for AppConfig {
             auto_flush_idle_ms: 550,
             enter_submits_newline: true,
             ime_toggle_hotkey: "Ctrl+Shift+F".to_string(),
-            target_process_names: vec!["cage.exe".to_string()],
+            target_process_names: vec!["cage.exe".to_string(), "cage".to_string()],
+            macos_target_apps: vec!["Cage".to_string(), "Claude Cage".to_string()],
             show_notifications: true,
             enable_logging: true,
         }
@@ -126,8 +129,7 @@ impl Default for AppConfig {
 
 impl AppConfig {
     pub fn default_config_dir() -> PathBuf {
-        // Prefer directory beside executable if writable and config.json exists there,
-        // otherwise %APPDATA%\cage-s2t.
+        // Prefer directory beside executable if config.json already exists there (portable mode).
         if let Ok(exe) = std::env::current_exe() {
             if let Some(dir) = exe.parent() {
                 if dir.join("config.json").exists() {
@@ -135,9 +137,31 @@ impl AppConfig {
                 }
             }
         }
-        if let Ok(appdata) = std::env::var("APPDATA") {
-            return PathBuf::from(appdata).join("cage-s2t");
+
+        #[cfg(windows)]
+        {
+            if let Ok(appdata) = std::env::var("APPDATA") {
+                return PathBuf::from(appdata).join("cage-s2t");
+            }
         }
+
+        #[cfg(target_os = "macos")]
+        {
+            if let Ok(home) = std::env::var("HOME") {
+                return PathBuf::from(home)
+                    .join("Library")
+                    .join("Application Support")
+                    .join("cage-s2t");
+            }
+        }
+
+        #[cfg(not(any(windows, target_os = "macos")))]
+        {
+            if let Ok(home) = std::env::var("HOME") {
+                return PathBuf::from(home).join(".config").join("cage-s2t");
+            }
+        }
+
         PathBuf::from(".")
     }
 

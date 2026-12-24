@@ -10,7 +10,7 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
     GetForegroundWindow, IsWindow, SetForegroundWindow,
 };
 
-use crate::win_util::INJECTED_EXTRA_INFO;
+use super::win_util::INJECTED_EXTRA_INFO;
 
 fn make_vk_input(vk: u16, key_up: bool) -> INPUT {
     let scan = unsafe { MapVirtualKeyW(vk as u32, MAPVK_VK_TO_VSC) } as u16;

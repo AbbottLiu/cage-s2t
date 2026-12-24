@@ -19,7 +19,8 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
 };
 
 use crate::config::{AppConfig, TargetVariant, TypingMode};
-use crate::win_util::{is_autostart_enabled, to_wide_null};
+
+use super::win_util::{is_autostart_enabled, to_wide_null};
 
 pub const WM_TRAY_ICON: u32 = WM_APP + 1;
 const TRAY_ICON_ID: u32 = 1;

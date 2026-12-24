@@ -3,8 +3,10 @@ use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
     VK_CONTROL, VK_F, VK_F1, VK_LWIN, VK_MENU, VK_SHIFT,
 };
 
-use crate::injector::send_hotkey;
-use crate::win_util::{is_chinese_ime_active_for_window, log_info};
+use crate::logging::log_info;
+
+use super::injector::send_hotkey;
+use super::win_util::is_chinese_ime_active_for_window;
 
 /// Manages Mode 2 ("Auto-switch IME Traditional mode"):
 /// Sends the user's configured IME Simplified/Traditional toggle hotkey (default `Ctrl+Shift+F`)

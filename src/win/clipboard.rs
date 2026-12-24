@@ -13,7 +13,9 @@ use windows_sys::Win32::System::Memory::{
 
 use crate::config::TargetVariant;
 use crate::converter::convert_if_changed;
-use crate::win_util::{from_wide_slice, log_info, log_warn, to_wide_null};
+use crate::logging::{log_info, log_warn};
+
+use super::win_util::{from_wide_slice, to_wide_null};
 
 const CF_UNICODETEXT: u32 = 13;
 const CF_DIB: u32 = 8;

@@ -1,0 +1,31 @@
+#pragma code_page(65001)
+
+1 ICON "app.ico"
+
+1 VERSIONINFO
+FILEVERSION     1,1,0,0
+PRODUCTVERSION  1,1,0,0
+FILEFLAGSMASK   0x3fL
+FILEFLAGS       0x0L
+FILEOS          0x40004L
+FILETYPE        0x1L
+FILESUBTYPE     0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040404B0"
+        BEGIN
+            VALUE "CompanyName",      "CageS2T"
+            VALUE "FileDescription",  "Cage 簡轉繁 — 自動將 Cage 輸入與剪貼簿簡體中文轉為繁體中文"
+            VALUE "FileVersion",      "1.1.0.0"
+            VALUE "InternalName",     "cage-s2t"
+            VALUE "OriginalFilename", "Cage繁體轉換.exe"
+            VALUE "ProductName",      "Cage 簡轉繁"
+            VALUE "ProductVersion",   "1.1.0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0404, 1200
+    END
+END

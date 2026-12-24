@@ -20,7 +20,7 @@ use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
 };
 use windows_sys::Win32::UI::WindowsAndMessaging::{
     CallWindowProcW, CreateWindowExW, DefWindowProcW, DestroyWindow, GetClientRect, GetWindowTextW,
-    IsWindow, IsWindowVisible, KillTimer, MoveWindow, PostMessageW, RegisterClassExW,
+    IsWindow, IsWindowVisible, KillTimer, LoadIconW, MoveWindow, PostMessageW, RegisterClassExW,
     SetForegroundWindow, SetTimer, SetWindowLongPtrW, SetWindowPos, SetWindowTextW, ShowWindow,
     CS_DROPSHADOW, CS_HREDRAW, CS_VREDRAW, EN_CHANGE, ES_AUTOHSCROLL, GWLP_WNDPROC, HWND_TOPMOST,
     SWP_NOMOVE, SWP_NOSIZE, SWP_SHOWWINDOW, SW_HIDE, SW_SHOW, WA_INACTIVE, WM_ACTIVATE, WM_APP,
@@ -31,10 +31,10 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
 
 use crate::config::TargetVariant;
 use crate::converter::convert_to_traditional;
-use crate::injector::{focus_window_and_wait, send_unicode_text, send_vk_tap};
-use crate::win_util::{
-    force_window_ime_chinese, get_window_class, get_window_rect, log_info, to_wide_null,
-};
+use crate::logging::log_info;
+
+use super::injector::{focus_window_and_wait, send_unicode_text, send_vk_tap};
+use super::win_util::{force_window_ime_chinese, get_window_class, get_window_rect, to_wide_null};
 
 const CAPTURE_CLASS_NAME: &str = "CageS2TCaptureBarClass";
 const EDIT_CTRL_ID: usize = 1001;
@@ -95,6 +95,7 @@ impl CaptureBar {
         let bg_brush = unsafe { CreateSolidBrush(BG_COLOR) };
         let edit_bg_brush = unsafe { CreateSolidBrush(EDIT_BG_COLOR) };
 
+        let app_icon = unsafe { LoadIconW(hinstance, 1 as *const u16) };
         let wc = WNDCLASSEXW {
             cbSize: std::mem::size_of::<WNDCLASSEXW>() as u32,
             style: CS_HREDRAW | CS_VREDRAW | CS_DROPSHADOW,
@@ -102,12 +103,12 @@ impl CaptureBar {
             cbClsExtra: 0,
             cbWndExtra: 0,
             hInstance: hinstance,
-            hIcon: null_mut(),
+            hIcon: app_icon,
             hCursor: null_mut(),
             hbrBackground: bg_brush,
             lpszMenuName: null(),
             lpszClassName: class_name.as_ptr(),
-            hIconSm: null_mut(),
+            hIconSm: app_icon,
         };
 
         unsafe {
